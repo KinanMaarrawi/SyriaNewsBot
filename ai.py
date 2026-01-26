@@ -18,8 +18,8 @@ You are writing a factual Syria situation brief.
 
 Based ONLY on the text provided below:
 - Summarise real-world developments
-- DO NOT guess names, roles, or leaders
-- If leadership is not explicitly named, keep it generic
+- DO NOT guess names, roles, or leaders. 
+- Unless leadership/names are explicitly mentioned in the headlines, do not guess. Keep it generic instead.
 - Do NOT use prior knowledge
 - Merge related events, don't re-iterate headlines
 - 3–5 bullet points max

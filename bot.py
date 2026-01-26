@@ -18,10 +18,14 @@ user_prefs = {}
 
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    keyboard = [["Daily", "Weekly"]]
+    keyboard = [["Daily", "Weekly"], ["News"]]
     await update.message.reply_text(
         "How often should I send Syria news?",
-        reply_markup=ReplyKeyboardMarkup(keyboard, one_time_keyboard=True),
+        reply_markup=ReplyKeyboardMarkup(
+            keyboard,
+            one_time_keyboard=False,
+            resize_keyboard=True,
+        ),
     )
 
 
@@ -36,12 +40,15 @@ async def handle_time(update: Update, context: ContextTypes.DEFAULT_TYPE):
     chat_id = update.effective_chat.id
     time_str = update.message.text
 
-    user_prefs[user_id]["time"] = time_str
+    try:
+        hour, minute = map(int, time_str.split(":"))
+    except ValueError:
+        await update.message.reply_text("Invalid time format. Use HH:MM (24h).")
+        return
 
-    hour, minute = map(int, time_str.split(":"))
     freq = user_prefs[user_id]["freq"]
 
-    # Clear existing jobs for this chat
+    # Remove old jobs
     for job in context.job_queue.get_jobs_by_name(str(chat_id)):
         job.schedule_removal()
 
@@ -52,10 +59,12 @@ async def handle_time(update: Update, context: ContextTypes.DEFAULT_TYPE):
             chat_id=chat_id,
             name=str(chat_id),
         )
-    else:  # Weekly (every 7 days)
-        context.job_queue.run_repeating(
+
+    elif freq == "Weekly":
+        context.job_queue.run_daily(
             scheduled_send,
-            interval=7 * 24 * 60 * 60,  # 7 days
+            time=dtime(hour=hour, minute=minute),
+            days=(0,),  # Monday; change if you want
             chat_id=chat_id,
             name=str(chat_id),
         )
