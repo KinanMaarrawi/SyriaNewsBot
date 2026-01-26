@@ -10,7 +10,6 @@ from telegram.ext import (
     MessageHandler,
     ContextTypes,
     filters,
-    JobQueue,
 )
 from datetime import time as dtime
 import os
@@ -170,13 +169,7 @@ async def scheduled_send(context: ContextTypes.DEFAULT_TYPE):
     )
 
 
-job_queue = JobQueue()
-
-app = ApplicationBuilder().token(TOKEN).job_queue(job_queue).build()
-
-job_queue.set_application(app)
-job_queue.start()
-
+app = ApplicationBuilder().token(TOKEN).build()
 
 app.add_handler(CommandHandler("start", start))
 app.add_handler(CallbackQueryHandler(handle_schedule, pattern="^schedule$"))
