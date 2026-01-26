@@ -180,4 +180,4 @@ app.add_handler(CallbackQueryHandler(handle_instant_news, pattern="^news$"))
 app.add_handler(CallbackQueryHandler(handle_frequency, pattern="^freq_"))
 app.add_handler(MessageHandler(filters.Regex(r"^\d{2}:\d{2}$"), handle_time))
 
-app.run_polling()
+app.run_polling(drop_pending_updates=True)
