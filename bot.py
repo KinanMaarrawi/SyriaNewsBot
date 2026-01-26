@@ -17,6 +17,9 @@ import os
 from news import get_syria_news
 from ai import summarize_articles
 
+from dotenv import load_dotenv
+
+load_dotenv()
 
 TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
 
