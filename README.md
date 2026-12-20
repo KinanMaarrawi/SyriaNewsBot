@@ -1,112 +1,38 @@
-# Syria News Telegram Bot
+# Syria News Bot
 
-A lightweight Telegram bot that aggregates Syria-related news from multiple RSS sources and delivers concise AI-powered summaries on a scheduled basis.
+A Telegram bot that collects Syria news from several RSS feeds, removes duplicate stories, and sends you a short AI summary on demand or on a schedule.
 
-This project was built primarily for **personal use** and as a **learning / portfolio project**, not as a production-ready news platform.
-
----
+**Status:** unfinished personal project. The core works (fetching, ranking, de-duplicating, summarising, scheduling), but schedules are kept in memory and are lost when the bot restarts.
 
 ## What it does
 
-- Aggregates Syria-related news from multiple international and regional RSS feeds
-- Filters and ranks articles based on relevance
-- Deduplicates overlapping stories
-- Generates a short **TL;DR summary** using an OpenAI's ChatGPT
-- Delivers updates via Telegram:
-  - On-demand (`/news`)
-  - On a daily or weekly schedule
+- Pulls headlines from seven feeds: SANA, The New York Times, the Daily Mail, The Guardian, AJ+, Al Arabiya English and BBC Middle East.
+- Scores each article by Syria-related keywords (places, actors), each source's weight, and how recent it is, then keeps the top five.
+- Drops near-duplicate stories using TF-IDF cosine similarity (threshold 0.75), so one event covered by five outlets appears once.
+- Asks `gpt-4o-mini` for a 3–5 point brief based only on the headlines. The prompt tells it not to add names or facts that aren't in the text.
+- In Telegram, `/start` offers **Instant News** and **Schedule**. A schedule is daily, or weekly on Mondays, at a time you send as `HH:MM` (UTC).
 
-The goal is to get a **high-level situational overview**, not exhaustive coverage.
+## Running it
 
----
+Requires Python 3.10+, a Telegram bot token from [@BotFather](https://t.me/BotFather), and an OpenAI API key.
 
-## How it’s used
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env        # add TELEGRAM_BOT_TOKEN and OPENAI_API_KEY
+python bot.py
+```
 
-### Telegram commands
-- `/start` – set delivery frequency and time
-- `/news` – get the latest aggregated headlines + TL;DR
-- Scheduled messages are sent automatically once configured
+## Code
 
-### Scheduling
-- **Daily**: sent at the configured wall-clock time
-- **Weekly**: sent once every 7 days
-- Scheduling is handled in-process using `python-telegram-bot`’s JobQueue
+| File | Purpose |
+|---|---|
+| `news.py` | RSS fetching, relevance and freshness scoring, de-duplication |
+| `ai.py` | The summary prompt and OpenAI call |
+| `bot.py` | Telegram handlers and scheduling (python-telegram-bot JobQueue) |
 
----
+## Limitations
 
-## How it works (high level)
-
-- **RSS ingestion** via `feedparser`
-- **Keyword-based relevance filtering**
-- **Simple story deduplication**
-- **LLM-assisted summarisation** using headlines and short context snippets  
-  (not full article bodies, by design)
-- Deployed as a long-running service using `systemd` on an Oracle Cloud VM
-
----
-
-## Caveats & limitations
-
-This project intentionally cuts corners:
-
-- ❌ Does **not** scrape or read full article bodies  
-- ❌ Summaries are based on **headlines + brief context only**
-- ❌ No persistence layer (user preferences are in-memory)
-- ❌ No rate limiting, auth, or multi-user isolation
-- ❌ Not hardened for adversarial input or scale
-- ❌ LLM output is best-effort and may miss nuance
-
-Because of this, **it should not be relied on as a primary news source**.
-
----
-
-## Obligatory AI Disclaimer
-
-Like most of my quick one-off projects, this project was semi-vibecoded.
-
-The intent was to:
-- explore Telegram bots
-- experiment with scheduling
-- deploy a small always-on service
-- demonstrate real-world glue code, not perfect architecture
-
----
-
-## Production readiness
-
-This is **not production-ready** software.
-
-It is currently:
-- suitable for personal use
-- suitable as a portfolio/demo project
-- suitable as a foundation *if* I decide to develop it further
-
-Turning this into a production service would require:
-- persistent storage
-- better source validation
-- stronger ranking logic
-- observability & logging
-- abuse safeguards
-- clearer editorial guarantees
-
-None of that is implemented (yet).
-
----
-
-## Deployment notes
-
-- Runs on **Oracle Cloud Free Tier**
-- Managed via `systemd`
-- Designed to run 24/7 with automatic restarts
-
----
-
-## Why this exists
-
-I wanted:
-- a low-noise way to track Syria-related developments
-- something I control end-to-end
-- a small but real deployed system I can point to
-
-This repo reflects that goal.
-
+- The summary only sees headlines, not article text, so it can miss nuance. Don't rely on it as your main news source.
+- Schedules and preferences live in memory only.
+- No rate limiting. Anyone who finds the bot can use it, and each request costs an OpenAI call.
